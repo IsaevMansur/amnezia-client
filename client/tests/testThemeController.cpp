@@ -382,6 +382,29 @@ private slots:
         QCOMPARE(systemChanges.count(), 1);
     }
 
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    void linuxPortalTheme()
+    {
+        ThemeController controller;
+        auto *listener = controller.findChild<SystemThemeListener *>();
+        QVERIFY(listener);
+        const auto change = [listener](uint preference) {
+            return QMetaObject::invokeMethod(listener, "portalSettingChanged", QString("org.freedesktop.appearance"),
+                                             QString("color-scheme"), QDBusVariant(preference));
+        };
+        QVERIFY(change(2));
+        QCOMPARE(controller.effectiveColorScheme(), Qt::ColorScheme::Dark);
+        controller.setThemeMode(ThemeController::System);
+        QCOMPARE(controller.effectiveColorScheme(), Qt::ColorScheme::Light);
+        QGuiApplication::styleHints()->colorSchemeChanged(Qt::ColorScheme::Dark);
+        QCOMPARE(controller.effectiveColorScheme(), Qt::ColorScheme::Light);
+        QVERIFY(change(1));
+        QCOMPARE(controller.effectiveColorScheme(), Qt::ColorScheme::Dark);
+        QVERIFY(change(0));
+        QCOMPARE(controller.applicationColorScheme(), QGuiApplication::styleHints()->colorScheme());
+    }
+#endif
+
     void initialApplicationTheme()
     {
         ThemeController controller;

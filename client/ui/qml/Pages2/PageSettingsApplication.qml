@@ -46,7 +46,7 @@ PageType {
                 ListItemType {
                     Layout.fillWidth: true
 
-                    visible: Qt.platform.os === "windows"
+                    visible: Qt.platform.os === "windows" || Qt.platform.os === "linux"
 
                     text: qsTr("Theme")
                     subtitle: selectThemeDrawer.currentThemeName
